@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meeting Details - MeetSync</title>
+    <link rel="stylesheet" href="css/style.css">
+
+</head>
+
+<body class="dashboard-page">
+
+    <header>
+
+        <nav class="navbar">
+
+            <h1><a href="dashboard.html" id="meetsync-logo">MeetSync</a></h1>
+
+            <div class="nav-links">
+
+                <a href="dashboard.html">Dashboard</a>
+
+                <span id="nav-username"></span>
+
+                <button type="button" id="logout-button" class="button">Log Out</button>
+
+            </div>
+
+        </nav>
+
+    </header>
+
+    <main id="meeting-content" class="dashboard-container" hidden>
+
+        <div class="meeting-details-header">
+
+            <h2 id="event-title">Meeting Details</h2>
+
+            <button id="edit-meeting-button" class="button" type="button" hidden>Edit Meeting</button>
+
+        </div>
+
+        <div id="event-details">
+
+            <p>Loading meeting details...</p>
+
+        </div>
+        
+        <dialog id="edit-meeting-dialog">
+            <form id="edit-meeting-form" class="event-form">
+
+                <h2>Edit Meeting</h2>
+
+                <label for="edit-title">Meeting Title</label>
+                <input type="text" id="edit-title" maxlength="150" required>
+
+                <label for="edit-description">Description (Optional)</label>
+                <textarea id="edit-description" rows="3"></textarea>
+
+                <label for="edit-duration">Meeting Duration (minutes)</label>
+                <input type="number" id="edit-duration" min="15" max="480" step="15" required>
+
+                <label for="edit-start-date">Earliest Meeting Date</label>
+                <input type="date" id="edit-start-date" required>
+
+                <label for="edit-end-date">Latest Meeting Date</label>
+                <input type="date" id="edit-end-date" required>
+
+                <label for="edit-preferred-start">Earliest Meeting Start (Optional)</label>
+                <input type="time" id="edit-preferred-start" step="900">
+
+                <label for="edit-preferred-end">Latest Meeting End (Optional)</label>
+                <input type="time" id="edit-preferred-end" step="900">
+
+                <p>Enter both preferred times, or leave both empty to allow meetings at any time.</p>
+
+                <div class="edit-actions">
+
+                    <button type="submit" class="button">Save Changes</button>
+                    <button type="button" id="cancel-edit-button" class="button">Cancel</button>
+                </div>
+
+                <p id="edit-meeting-status" role="status"></p>
+
+            </form>
+
+        </dialog>
+
+        <section class="participants-section">
+
+            <div class="participants-header">
+
+                <h2>Participants</h2>
+
+                <button id="manage-participants" class="button" hidden>⚙ Manage</button>
+
+            </div>
+
+            <div class="availability-progress">
+
+                <p id="availability-progress-text">Loading availability progress...</p>
+
+                <progress id="availability-progress-bar" value="0" max="100" aria-label="Participant availability submission progress"></progress>
+
+            </div>
+
+            <div id="participant-list">
+
+                <p>Loading participants...</p>
+
+            </div>
+
+        </section>
+
+        <section class="availability-section">
+
+            <h2>My Availability</h2>
+            
+            <p>Click or drag across time slots to select when you're available for this meeting.</p>
+
+            <div class="availability-navigation">
+
+                <button id="previous-week" type="button">← Previous</button>
+
+                <h3 id="availability-week">Loading...</h3>
+
+                <button id="next-week" type="button">Next →</button>
+
+            </div>
+
+            <div class="availability-container">
+
+                <div id="availability-grid"></div>
+
+            </div>
+
+            <div class="availability-actions">
+
+                <p id="availability-status" role="status"></p>
+                
+                <button id="save-availability" class="button" type="button">Save Availability</button>
+
+            </div>
+
+        </section>
+
+        <section class="group-availability-section">
+
+            <h2>Group Availability</h2>
+
+            <p>See how many participants are available for each time slot.</p>
+
+            <div class="availability-navigation">
+
+                <button id="group-previous-week" type="button">← Previous</button>
+
+                <h3 id="group-availability-week">Loading...</h3>
+
+                <button id="group-next-week" type="button">Next →</button>
+
+
+            </div>
+
+            <div class="availability-legend">
+
+                <span><i class="legend-unavailable"></i> Outside Meeting Range</span>
+                <span><i class="legend-none"></i> Nobody Available</span>
+                <span><i class="legend-some"></i> Some Available</span>
+                <span><i class="legend-all"></i> Everyone Available</span>
+
+            </div>
+
+            <div class="availability-container">
+
+                <div id="group-availability-grid"></div>
+
+            </div>
+
+            <p id="group-availability-status" role="status"></p>
+
+        </section>
+
+        <section class="suggestions-section">
+
+            <h2>Suggested Meeting Times</h2>
+
+            <p>Find the best meeting times based on participant availability and meeting duration.</p>
+
+            <div id="meeting-suggestions">
+
+                <p>Loading suggestions...</p>
+
+            </div>
+
+        </section>
+
+        <section class="activity-section">
+
+            <h2>Meeting Activity</h2>
+
+            <p>View recent updates and changes to this meeting.</p>
+
+            <div id="meeting-activity">
+
+                <p>Loading meeting activity...</p>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <footer id="meeting-footer" hidden>
+
+        <p>© 2026 MeetSync</p>
+
+    </footer>
+
+    <script type="module" src="js/navbar.js"></script>
+    <script type="module" src="js/event.js"></script>
+
+</body>
+
+</html>

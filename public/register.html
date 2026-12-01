@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Up - MeetSync</title>
+    <link rel="stylesheet" href="css/style.css">
+
+</head>
+
+<body>
+
+    <header>
+
+        <nav class="navbar">
+
+            <h1><a href="index.html" id="meetsync-logo">MeetSync</a></h1>
+
+            <div class="nav-links">
+
+                <a href="index.html">Home</a>
+                <a href="login.html">Log In</a>
+                <a href="register.html" class="button">Sign Up</a>
+
+            </div>
+
+        </nav>
+
+    </header>
+
+    <main class="auth-container">
+
+        <h2>Create an Account</h2>
+        <p>Sign up to start scheduling meetings.</p>
+
+        <form id="register-form">
+
+            <label for="name">Name</label>
+            <input type="text" id="name" name="name" autocomplete="name" required>
+
+            <label for="email">Email</label>
+            <input type="email" id="email" name="email" autocomplete="email" required>
+
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" autocomplete="new-password" minlength="8" required>
+
+            <label for="confirm-password">Confirm Password</label>
+            <input type="password" id="confirm-password" name="confirm-password" autocomplete="new-password" minlength="8" required>
+
+            <button type="submit" class="button">Sign Up</button>
+
+        </form>
+
+        <p id="message" role="status"></p>
+
+        <p>
+
+            Already have an account?
+            <a href="login.html">Log In</a>
+
+        </p>
+
+    </main>
+
+    <footer>
+        <p>© 2026 MeetSync</p>
+    </footer>
+
+    <script type="module" src="js/auth.js"></script>
+</body>
+
+</html>

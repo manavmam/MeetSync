@@ -1,0 +1,16 @@
+# Local environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# macOS files
+.DS_Store
+
+# Editor files
+.vscode/
+
+# Logs
+*.log
+
+# Temporary files
+*.tmp

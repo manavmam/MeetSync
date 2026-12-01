@@ -1,0 +1,26 @@
+services:
+  # PostgreSQL database for storing MeetSync data.
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: meetsync
+      POSTGRES_PASSWORD: pw
+      POSTGRES_DB: meetsync
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  # PHP web server that connects to the PostgreSQL database.
+  web:
+    build: .
+    ports:
+      - "8080:10000"
+    volumes:
+      - ./public:/var/www/html
+    environment:
+      DATABASE_URL: postgres://meetsync:pw@db:5432/meetsync
+    depends_on:
+      - db
+
+# Keep database data even when containers are stopped or recreated.
+volumes:
+  postgres_data:

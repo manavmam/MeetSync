@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Event - MeetSync</title>
+    <link rel="stylesheet" href="css/style.css">
+
+</head>
+
+<body class="dashboard-page">
+
+    <header>
+
+        <nav class="navbar">
+
+            <h1><a href="dashboard.html" id="meetsync-logo">MeetSync</a></h1>
+
+            <div class="nav-links">
+
+                <a href="dashboard.html">Dashboard</a>
+
+                <span id="nav-username"></span>
+
+                <button type="button" id="logout-button" class="button">Log Out</button>
+
+            </div>
+
+        </nav>
+
+    </header>
+
+    <main class="dashboard-container">
+
+        <h2>Create a Meeting</h2>
+
+        <p>Enter your meeting details to get started.</p>
+
+       <form id="create-event-form" class="event-form">
+
+            <label for="title">Meeting Title</label>
+            <input type="text" id="title" maxlength="150" required>
+
+            <label for="description">Description (Optional)</label>
+            <textarea id="description" rows="3"></textarea>
+
+            <label for="duration">Meeting Duration (minutes)</label>
+            <input type="number" id="duration" min="15" max="480" step="15" value="60" required>
+
+            <p>Choose the dates when your meeting could take place.</p>
+
+            <label for="start-date">Earliest Meeting Date</label>
+            <input type="date" id="start-date" required>
+
+            <label for="end-date">Latest Meeting Date</label>
+            <input type="date" id="end-date" required>
+
+            <label for="preferred-start">Earliest Meeting Start (Optional)</label>
+            <input type="time" id="preferred-start" step="900">
+
+            <label for="preferred-end">Latest Meeting End (Optional)</label>
+            <input type="time" id="preferred-end" step="900">
+
+            <p>Enter both preferred times, or leave both empty to allow meetings at any time.</p>
+
+            <button type="submit" class="button">Create Meeting</button>
+
+            <p id="message" role="status"></p>
+
+       </form>
+
+    </main>
+
+    <footer>
+
+        <p>© 2026 MeetSync</p>
+
+    </footer>
+
+    <script type="module" src="js/navbar.js"></script>
+    <script type="module" src="js/create-event.js"></script>
+
+</body>
+
+</html>

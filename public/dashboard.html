@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - MeetSync</title>
+    <link rel="stylesheet" href="css/style.css">
+
+</head>
+
+<body class="dashboard-page">
+
+    <header>
+
+        <nav class="navbar">
+
+            <h1><a href="dashboard.html" id="meetsync-logo">MeetSync</a></h1>
+
+            <div class="nav-links">
+
+                <a href="dashboard.html">Dashboard</a>
+
+                <span id="nav-username"></span>
+
+                <button type="button" id="logout-button" class="button">Log Out</button>
+
+            </div>
+
+        </nav>
+
+    </header>
+
+    <main class="dashboard-container">
+
+        <h2 id="welcome">Welcome!</h2>
+
+        <p>Manage your meetings and find the best time for everyone.</p>
+
+        <a href="create-event.html" class="button">Create Event</a>
+        
+        <section class="join-section">
+
+            <h2>Join a Meeting</h2>
+            
+            <p>Have an invitation code? Enter it below to join a meeting.</p>
+
+            <form id="join-event-form">
+
+                <label for="invite-code">Invitation Code</label>
+                <input type="text" id="invite-code" placeholder="Enter invitation code" minlength="8" maxlength="8" required>
+
+                <button type="submit" class="button">Join Meeting</button>
+
+            </form>
+
+            <p id="join-message" role="status"></p>
+            
+        </section>
+
+        <section class="meeting-filters">
+
+            <h2>My Meetings</h2>
+
+            <label for="meeting-search">Search Meetings</label>
+
+            <input type="search" id="meeting-search" placeholder="Search meetings by title...">
+
+            <label for="meeting-filter">Filter Meetings</label>
+
+            <select id="meeting-filter">
+
+                <option value="all">All Meetings</option>
+                <option value="scheduling">Scheduling</option>
+                <option value="upcoming">Upcoming</option>
+                <option value="past">Past</option>
+
+            </select>
+
+        </section>
+
+        <section class="meetings" id="scheduling-section">
+
+            <h2>Meetings Being Scheduled</h2>
+
+            <div id="scheduling-meeting-list">
+
+                <p>Loading meetings...</p>
+
+            </div>
+
+        </section>
+
+        <section class="meetings" id="upcoming-section">
+
+            <h2>Upcoming Meetings</h2>
+            
+            <div id="upcoming-meeting-list">
+
+                <p>Loading meetings...</p>
+
+            </div>
+
+        </section>
+
+        <section class="meetings" id="past-section">
+
+            <h2>Past Meetings</h2>
+
+            <div id="past-meeting-list">
+
+                <p>Loading meetings...</p>
+
+            </div>
+
+        </section>
+
+        <div class="meeting-pagination">
+
+            <button id="previous-page" class="button" type="button">Previous</button>
+
+            <span id="page-info" role="status">Page 1 of 1</span>
+
+            <button id="next-page" class="button" type="button">Next</button>
+
+        </div>
+
+    </main>
+
+    <footer>
+
+        <p>© 2026 MeetSync</p>
+
+    </footer>
+
+    <script type="module" src="js/navbar.js"></script>
+    <script type="module" src="js/dashboard.js"></script>
+
+</body>
+
+</html>
