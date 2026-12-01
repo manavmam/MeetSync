@@ -1703,7 +1703,7 @@ async function loadMeetingActivity() {
             const details = document.createElement("p");
             details.className = "activity-details";
 
-            const date = new Date(activity.created_at.replace(" ", "T"));
+            const date = new Date(activity.created_at.replace(" ", "T") + "Z");
 
             const formattedDate = date.toLocaleString("en-US", {
 
