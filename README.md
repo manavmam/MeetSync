@@ -1,7 +1,7 @@
 # MeetSync
 
 **Developer:** Manav Mam  
-**Course:** SWE 432 
+**Course:** SWE 432  
 **Semester:** Fall 2026  
 **Project:** Full-Stack Web Application
 
@@ -73,10 +73,10 @@ Meeting organizers can manage participants, edit meeting details, and finalize m
 
 ## Technologies Used
 
-- **HTML5:** Semantic structure and forms
+- **HTML:** Semantic structure and forms
 - **CSS:** Responsive layouts using Flexbox and Grid
 - **JavaScript:** ES modules, DOM manipulation, Fetch API, and async/await
-- **PHP 8.3:** Server-side JSON API, validation, and application logic
+- **PHP:** Server-side JSON API, validation, and application logic
 - **PostgreSQL:** Relational database
 - **PDO:** Prepared SQL statements and database access
 - **Docker:** Containerization and local development
