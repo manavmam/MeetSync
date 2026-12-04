@@ -5,15 +5,25 @@
 **Semester:** Fall 2026  
 **Project:** Full-Stack Web Application
 
-MeetSync is a full-stack group scheduling web application that helps users find meeting times that work for everyone. Users can create meetings, invite participants using unique invitation codes, submit their availability, and receive suggested meeting times based on the group's availability.
+MeetSync is a full-stack group scheduling web application that helps users find meeting times that work for everyone. Users can create meetings, invite participants using unique invitation codes, shareable links, or automated email invitations, submit their availability, and receive suggested meeting times based on the group's availability.
 
 Meeting organizers can manage participants, edit meeting details, and finalize meeting times.
+
+## Live Application
+
+MeetSync is deployed on Render and can be accessed at:
+
+https://meetsync-ytte.onrender.com/
+
+The deployed application supports user authentication, meeting scheduling, participant management, invitation links, and automated email invitations.
 
 ## Features
 
 - **User Authentication:** Users can register, log in, and log out using PHP sessions.
 - **Meeting Management:** Create, edit, and delete meetings with a title, description, date range, duration, and optional preferred hours.
-- **Invitation Codes:** Users can join existing meetings using unique invitation codes.
+- **Meeting Invitations:** Participants can invite others using unique invitation codes, shareable links, or automated email invitations.
+- **Email Invitations:** Send meeting invitations through the Mailjet API, including the meeting title, invitation code, and joining link.
+- **Invitation Acceptance:** Users can open invitation links, log in or register if needed, and confirm whether they want to join the meeting.
 - **Personal Availability:** Select available times in 15-minute intervals using an interactive weekly calendar.
 - **Group Availability:** View a color-coded calendar showing how many participants are available during each time slot.
 - **Participant Management:** Organizers can mark participants as required or optional and remove participants from meetings.
@@ -41,10 +51,14 @@ Meeting organizers can manage participants, edit meeting details, and finalize m
 
 ### 3. Invite Participants
 
-- Open the meeting details page.
-- Copy the meeting's invitation code using **Copy Code**.
-- Share the code with other users.
-- Participants can enter the code in the **Join a Meeting** section of their dashboard and click **Join Meeting**.
+- Open a meeting that is still being scheduled.
+- Click **Share Meeting** to open the invitation options.
+- Click **Copy Code** to share the meeting's unique invitation code.
+- Click **Copy Link** to share a direct invitation link.
+- To send an automatic email invitation, enter a recipient's email address and click **Send Email**.
+- If an invitation email does not appear in the recipient's inbox, check the spam or junk folder.
+- Recipients can open the invitation link, log in or register if necessary, and click **Join Meeting**.
+- Alternatively, users can enter an invitation code in the **Join a Meeting** section of their dashboard.
 
 ### 4. Submit Availability
 
@@ -79,6 +93,7 @@ Meeting organizers can manage participants, edit meeting details, and finalize m
 - **PHP:** Server-side JSON API, validation, and application logic
 - **PostgreSQL:** Relational database
 - **PDO:** Prepared SQL statements and database access
+- **Mailjet:** Transactional email API for sending automated meeting invitations
 - **Docker:** Containerization and local development
 - **Render:** Application deployment platform
 
@@ -150,6 +165,37 @@ MeetSync/
 The database tables and demo data are automatically initialized when the application starts.
 
 PostgreSQL data is stored in a persistent Docker volume.
+
+
+### Optional Email Invitation Configuration
+
+MeetSync uses the Mailjet API to send automated meeting invitations.
+
+Email sending is optional. The application can run locally without Mailjet credentials, and users can still invite participants using invitation codes and links.
+
+To enable automatic email sending locally:
+
+1. Create a Mailjet account and configure a verified sender email address.
+2. Obtain the Mailjet API Key and Secret Key.
+3. Create a `.env` file in the project root, next to `docker-compose.yml`.
+4. Add the following environment variables:
+
+   ```env
+   MAILJET_API_KEY=your_api_key
+   MAILJET_SECRET_KEY=your_secret_key
+   ```
+
+5. Start the application using Docker Compose.
+
+The Docker Compose configuration passes these environment variables to the PHP backend.
+
+The sender email address in `public/api/api.php` must match an address verified in the configured Mailjet account.
+
+If Mailjet credentials are not configured, automatic email sending will be unavailable, but the rest of the application will continue working.
+
+The `.env` file is excluded from GitHub to prevent API credentials from being committed.
+
+When testing locally, invitation emails contain links using `http://localhost:8080`. These links are for testing on the same computer running MeetSync.
 
 ## Demo Accounts
 
@@ -240,6 +286,7 @@ The API supports:
 - Availability submission and retrieval
 - Meeting time finalization
 - Meeting activity history
+- Sending automated meeting invitations through the Mailjet API
 
 Security measures include:
 
@@ -250,4 +297,8 @@ Security measures include:
 - Authorization checks for meeting operations
 - Safe DOM updates using `textContent`
 - Database connection information provided through environment variables
+- Mailjet API credentials stored in environment variables rather than frontend code
+- Email invitation validation and authorization checks
+- Session-based rate limiting for email invitation attempts
+- Invitation code validation before allowing users to join meetings
 
