@@ -319,18 +319,6 @@ footer p {
 
 }
 
-.meetings[hidden] {
-
-    display: none;
-
-}
-
-#meeting-content[hidden], #meeting-footer[hidden] {
-
-    display: none;
-
-}
-
 #meeting-list {
 
     background-color: white;
@@ -530,9 +518,6 @@ footer p {
 
 #edit-meeting-dialog .event-form {
 
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
     border: none;
     max-width: none;
     width: 100%;
@@ -698,21 +683,6 @@ footer p {
 
     margin-bottom: 15px;
     color: #1e40af;
-
-}
-
-.invite-section p {
-
-    background-color: white;
-    border: 1px dashed #93c5fd;
-    padding: 15px;
-    border-radius: 6px;
-    font-size: 24px;
-    font-weight: bold;
-    letter-spacing: 3px;
-    text-align: center;
-    color: #1e40af;
-    margin-bottom: 15px;
 
 }
 
@@ -918,12 +888,6 @@ footer p {
 #manage-participants:hover {
 
     background-color: #f1f5f9;
-
-}
-
-#manage-participants[hidden] {
-
-    display: none;
 
 }
 
@@ -1617,18 +1581,6 @@ footer p {
 
 }
 
-.share-preview-label {
-
-    background: #fef3c7;
-    color: #92400e;
-    border-radius: 20px;
-    font-size: 11px;
-    padding: 3px 8px;
-    vertical-align: middle;
-    margin-left: 5px;
-
-}
-
 .share-email-form {
 
     display: flex;
@@ -1657,41 +1609,6 @@ footer p {
 .share-email-form textarea {
 
     resize: vertical;
-
-}
-
-.share-email-preview {
-
-    background: #f8fafc;
-    border: 1px solid #e2e8f0;
-    border-radius: 9px;
-    padding: 14px;
-    display: flex;
-    flex-direction: column;
-    gap: 9px;
-
-}
-
-.share-email-preview > span {
-
-    font-size: 12px;
-    color: #64748b;
-    text-transform: uppercase;
-    letter-spacing: .07em;
-
-}
-
-.share-email-preview p {
-
-    margin: 0;
-    line-height: 1.5;
-    overflow-wrap: anywhere;
-
-}
-
-.share-email-preview small {
-
-    color: #64748b;
 
 }
 
@@ -1751,7 +1668,7 @@ footer p {
     opacity: 0;
     visibility: hidden;
     transform: translateY(-10px);
-    transition: opacity 0.2s, transform 0.2s visibility 0.2s;
+    transition: opacity 0.2s, transform 0.2s, visibility 0.2s;
     pointer-events: none;
 
 }
