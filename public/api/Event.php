@@ -133,8 +133,7 @@ class Event {
 
         $pdo = db();
 
-        $sql = "SELECT e.id, e.title, e.description, e.invite_code, e.duration_minutes,
-                       e.start_date, e.end_date, e.preferred_start, e.preferred_end, e.status, e.confirmed_start, e.creator_id
+        $sql = "SELECT e.id, e.title, e.description, e.invite_code, e.duration_minutes, e.start_date, e.end_date, e.preferred_start, e.preferred_end, e.status, e.confirmed_start, e.creator_id
                 FROM events e WHERE e.id = ? AND (e.creator_id = ? OR EXISTS ( SELECT 1 FROM participants p
                 WHERE p.event_id = e.id AND p.user_id = ?))";
 

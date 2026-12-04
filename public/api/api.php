@@ -706,6 +706,206 @@ try {
 
     }
 
+    // Send a meeting invitation email through Mailjet.
+    if ($action === 'sendInvitation') {
+
+         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+
+            respond(['error' => 'Method not allowed'], 405);
+
+        }
+
+        if (!isset($_SESSION['user_id'])) {
+
+            respond(['error' => 'You must be logged in'], 401);
+
+        }
+
+        $data = json_decode(file_get_contents('php://input'), true);
+
+        if (!is_array($data)) {
+
+            respond(['error' => 'Invalid request'], 400);
+
+        }
+
+        $eventId = $data['event_id'] ?? null;
+        $email = $data['email'] ?? null;
+
+        if (!filter_var($eventId, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) || !is_string($email)) {
+
+            respond(['error' => 'Invalid invitation information'], 400);
+
+        }
+
+        $email = trim($email);
+
+        if (strlen($email) > 254 || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+
+            respond(['error' => 'Please enter a valid email address'], 400);
+
+        }
+
+        // Only existing meeting participants can send invitations.
+        $event = Event::getById($eventId, $_SESSION['user_id']);
+
+        if (!$event) {
+
+            respond(['error' => 'Meeting not found or access denied'], 404);
+
+        }
+
+        if ($event['status'] !== 'scheduling') {
+
+            respond(['error' => 'This meeting is no longer accepting participants'], 400);
+
+        }
+
+        // Read the Mailjet credentials.
+        $apiKey = getenv('MAILJET_API_KEY');
+        $secretKey = getenv('MAILJET_SECRET_KEY');
+
+        if (!$apiKey || !$secretKey) {
+
+            respond(['error' => 'Email invitations are not configured. Please copy the invitation link instead'], 503);
+
+        }
+
+        // Limit each logged-in session to five invitation attempts in ten minutes.
+        $now = time();
+        $recentSends = $_SESSION['invitation_email_times'] ?? [];
+
+        // Remove timestamps older than 10 minutes
+        $recentSends = array_values(array_filter($recentSends, function($timestamp) use ($now) {
+
+            return is_int($timestamp) && $timestamp > $now - 600;
+
+        }));
+
+        if (count($recentSends) >= 5) {
+
+            respond(['error' => 'Too many invitation emails. Please try again later.'], 429);
+
+        }
+
+        $recentSends[] = $now;
+        $_SESSION['invitation_email_times'] = $recentSends;
+
+        // Use the invitation code saved with the meeting.
+        $inviteCode = $event['invite_code'] ?? '';
+
+        if (!is_string($inviteCode) || !preg_match('/^[A-Fa-f0-9]{8}$/', $inviteCode)) {
+
+            respond(['error' => 'Meeting invitation code is unavailable'], 500);
+
+        }
+
+        // Use a known website address
+        $host = $_SERVER['HTTP_HOST'] ?? '';
+
+        if ($host === 'meetsync-ytte.onrender.com') {
+
+            $baseUrl = 'https://meetsync-ytte.onrender.com';
+
+        }
+
+        else {
+
+            $baseUrl = 'http://localhost:8080';
+
+        }
+
+        // CHANGE THIS ONLY: $baseUrl = 'https://meetsync-ytte.onrender.com';
+
+        $inviteUrl = $baseUrl . '/event.html?invite=' . rawurlencode($inviteCode);
+
+        $meetingTitle = $event['title'];
+        $senderName = $_SESSION['user_name'] ?? 'A MeetSync participant';
+
+        $subject = "You are invited to join a meeting on MeetSync";
+
+
+        // Create message for email body.
+        $message = "Hello!\n\n"
+            . $senderName . " has invited you to join a meeting on MeetSync \n\n"
+            . "Meeting: " . $meetingTitle . "\n"
+            . "Invitation Code: " . $inviteCode . "\n\n"
+            . "Join the meeting here:\n"
+            . $inviteUrl . "\n\n"
+            . "You may need to log in or create an account before joining.\n\n"
+            . "Sent using MeetSync.";
+
+        // Creating Mailjet Send API body
+        $payload = [
+            'Messages' => [
+                [
+                    'From' => [
+                        'Email' => 'meetsync.invites@gmail.com',
+                        'Name' => 'MeetSync Invitations'
+                    ],
+                    'To'=> [
+                        [
+                            'Email' => $email
+                        ]
+                    ],
+                    'Subject' => $subject,
+                    'TextPart' => $message
+                ]
+            ]
+        ];
+
+        $jsonPayload = json_encode($payload);
+
+        if ($jsonPayload === false) {
+
+            respond(['error' => 'Unable to prepare invitation email'], 500);
+
+        }
+
+        // Send the request over HTTPS
+        $context = stream_context_create([
+            'http' => [
+
+                'method' => 'POST',
+                'header' => [
+
+                    'Authorization: Basic ' . base64_encode($apiKey . ':' . $secretKey),
+                    'Content-Type: application/json',
+                    'Accept: application/json'
+
+                ],
+
+                'content' => $jsonPayload,
+                'timeout' => 15,
+                'ignore_errors' => true
+
+            ]
+        ]);
+
+        $response = @file_get_contents('https://api.mailjet.com/v3.1/send', false, $context);
+
+        $statusCode = 0;
+
+        if (isset($http_response_header[0]) && preg_match('/^HTTP\/\S+\s+(\d{3})/', $http_response_header[0], $matches)) {
+
+            $statusCode = (int) $matches[1];
+
+        }
+
+        $responseData = is_string($response) ? json_decode($response, true) : null;
+
+        if ($statusCode !== 200 || !is_array($responseData) || ($responseData['Messages'][0]['Status'] ?? '') !== 'success') {
+
+            error_log('Mailjet invitation request failed. HTTP status: ' . $statusCode);
+
+            respond(['error' => 'Unable to send invitation email. Please use the invitation link instead.'], 502);
+
+        }
+
+        respond(['message' => 'Invitation email submitted successfully']);
+
+    }
+
     // Retrieve the participants of a meeting the user can access.
     if ($action === 'getParticipants') {
 

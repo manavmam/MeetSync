@@ -18,6 +18,8 @@ services:
       - ./public:/var/www/html
     environment:
       DATABASE_URL: postgres://meetsync:pw@db:5432/meetsync
+      MAILJET_API_KEY: ${MAILJET_API_KEY:-}
+      MAILJET_SECRET_KEY: ${MAILJET_SECRET_KEY:-}
     depends_on:
       - db
 

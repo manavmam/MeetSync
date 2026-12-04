@@ -1,5 +1,25 @@
 import { apiRequest } from "./api.js";
 
+// Remember a meeting invitation while logging in or registering
+const authParams = new URLSearchParams(window.location.search);
+const requestedNext = authParams.get("next");
+
+// Only allow invitation pages as return destinations.
+const nextPage = requestedNext && /^event\.html\?invite=[A-Fa-f0-9]{8}$/.test(requestedNext) ? requestedNext : null;
+
+// Keep the invitation when switching between login and signup
+if (nextPage) {
+
+    document.querySelectorAll('a[href="register.html"], a[href="login.html"]').forEach(function(link) {
+
+        const url = new URL(link.href);
+        url.searchParams.set("next", nextPage);
+        link.href = url.href;
+
+    });
+
+}
+
 // Get the registration form if it exists on the current page.
 const registerForm = document.getElementById("register-form");
 
@@ -58,7 +78,16 @@ if (registerForm) {
             // Clear the form and redirect to login after successful registration.
             registerForm.reset();
 
-            window.location.href = "login.html?registered=1";
+            const loginUrl = new URL("login.html", window.location.href);
+            loginUrl.searchParams.set("registered", "1");
+
+            if (nextPage) {
+
+                loginUrl.searchParams.set("next", nextPage);
+
+            }
+
+            window.location.href = loginUrl.href;
 
         } catch (error) {
 
@@ -97,7 +126,7 @@ if (loginForm) {
             message.textContent = result.message;
 
             // Redirect to the dashboard after a successful login.
-            window.location.href = "dashboard.html";
+            window.location.href = nextPage || "dashboard.html";
 
         } catch (error) {
 

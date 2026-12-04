@@ -1,7 +1,5 @@
 
-/* ========================================
-   Global Styles
-======================================== */
+/* Global Styles */
 
 * {
 
@@ -50,6 +48,12 @@ a {
 
 }
 
+[hidden] {
+
+    display: none !important;
+
+}
+
 a:focus-visible, button:focus-visible {
 
     outline: 3px solid #2563eb;
@@ -57,9 +61,7 @@ a:focus-visible, button:focus-visible {
 
 }
 
-/* ========================================
-   Navigation and Footer
-======================================== */
+/* Navigation and Footer */
 
 .navbar {
 
@@ -128,9 +130,7 @@ footer p {
 
 }
 
-/* ========================================
-   Homepage
-======================================== */
+/* Homepage */
 
 .hero {
 
@@ -201,9 +201,7 @@ footer p {
 
 }
 
-/* ========================================
-   Login and Registration
-======================================== */
+/* Login and Registration */
 
 .auth-container {
 
@@ -277,9 +275,7 @@ footer p {
 
 }
 
-/* ========================================
-   Dashboard Layout and Meeting Lists
-======================================== */
+/* Dashboard Layout and Meeting Lists */
 
 .dashboard-page {
 
@@ -357,9 +353,7 @@ footer p {
 
 }
 
-/* ========================================
-   Meeting Search and Pagination
-======================================== */
+/* Meeting Search and Pagination */
 
 .meeting-filters {
 
@@ -450,9 +444,7 @@ footer p {
 
 }
 
-/* ========================================
-   Meeting Creation and Editing Forms
-======================================== */
+/* Meeting Creation and Editing Forms */
 
 .event-form {
 
@@ -581,9 +573,7 @@ footer p {
 
 }
 
-/* ========================================
-   Meeting Cards and Details
-======================================== */
+/* Meeting Cards and Details */
 
 .meeting-card {
 
@@ -685,9 +675,7 @@ footer p {
 
 }
 
-/* ========================================
-   Meeting Invitations and Joining
-======================================== */
+/* Meeting Invitations and Joining */
 
 .invite-section {
 
@@ -731,6 +719,11 @@ footer p {
 .invite-section button {
 
     width: 100%;
+    text-align: center;
+    border: none;
+    cursor: pointer;
+    font-size: 16px;
+    margin-top: 10px;
 
 }
 
@@ -784,9 +777,7 @@ footer p {
 
 }
 
-/* ========================================
-   Participant Management and Progress
-======================================== */
+/* Participant Management and Progress */
 
 .participants-section {
 
@@ -822,9 +813,22 @@ footer p {
     border: 1px solid #e2e8f0;
     border-radius: 8px;
     margin-bottom: 10px;
-    display: flex;
-    justify-content: space-between;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
     align-items: center;
+    gap: 10px;
+
+}
+
+.participant-card .role-organizer, .participant-card .role-required, .participant-card .role-optional, .participant-card .participant-controls {
+
+    justify-self: center;
+
+}
+
+.participant-card .availability-submitted, .participant-card .availability-pending {
+
+    justify-self:  end;
 
 }
 
@@ -975,9 +979,7 @@ footer p {
 
 }
 
-/* ========================================
-   Shared Availability Calendar Styles
-======================================== */
+/* Shared Availability Calendar Styles */
 
 .availability-navigation {
 
@@ -1049,9 +1051,7 @@ footer p {
 
 }
 
-/* ========================================
-   Personal Availability Calendar
-======================================== */
+/* Personal Availability Calendar */
 
 .availability-section {
 
@@ -1126,9 +1126,7 @@ footer p {
 
 }
 
-/* ========================================
-   Group Availability Calendar and Heatmap
-======================================== */
+/* Group Availability Calendar and Heatmap */
 
 .group-availability-section {
 
@@ -1244,9 +1242,7 @@ footer p {
 
 }
 
-/* ========================================
-   Suggested Meeting Times
-======================================== */
+/* Suggested Meeting Times */
 
 .suggestions-section {
 
@@ -1281,9 +1277,7 @@ footer p {
 
 }
 
-/* ========================================
-   Meeting Activity History
-======================================== */
+/*  Meeting Activity History */
 
 .activity-section {
 
@@ -1386,9 +1380,7 @@ footer p {
 
 }
 
-/* ========================================
-   Responsive Layout
-======================================== */
+/* Responsive Layout */
 
 @media (max-width: 700px) {
 
@@ -1450,5 +1442,430 @@ footer p {
         padding: 10px 14px;
 
     }
+
+}
+
+/* Share Meeting Modal */
+
+.invite-section .invite-description {
+
+    color: #475569;
+    line-height: 1.5;
+    margin-bottom: 14px;
+
+}
+
+#share-meeting-dialog {
+
+    border: none;
+    border-radius: 16px;
+    padding: 0;
+    width: min(94vw, 570px);
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 20px 60px rgba(15, 23, 42, 0.25);
+    color: #1e293b;
+
+}
+
+#share-meeting-dialog::backdrop {
+
+    background: rgba(15, 23, 42, 0.55);
+
+}
+
+.share-dialog-content {
+
+    padding: 26px;
+
+}
+
+.share-dialog-heading {
+
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    align-items: flex-start;
+
+}
+
+.share-dialog-heading h2 {
+
+    margin: 0 0 7px;
+
+}
+
+.share-dialog-heading p {
+
+    margin: 0;
+    color: #64748b;
+    line-height: 1.45;
+
+}
+
+.share-close {
+
+    border: 0;
+    background: #f1f5f9;
+    color: #334155;
+    font-size: 26px;
+    cursor: pointer;
+    border-radius: 8px;
+    height: 36px;
+    width: 36px;
+    flex-shrink: 0;
+
+}
+
+.share-close:hover {
+
+    background: #e2e8f0;
+
+}
+
+.share-option {
+
+    margin-top: 20px;
+    padding: 18px;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+
+}
+
+.share-option-heading {
+
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    margin-bottom: 14px;
+
+}
+
+.share-option-heading h3 {
+
+    margin: 0 0 5px;
+    font-size: 17px;
+
+}
+
+.share-option-heading p {
+
+    margin: 0;
+    color: #64748b;
+    font-size: 14px;
+    line-height: 1.5;
+
+}
+
+.share-option-icon {
+
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    background: #eff6ff;
+    color: #1d4ed8;
+    font-size: 21px;
+    flex-shrink: 0;
+
+}
+
+.share-copy-row {
+
+    display: flex;
+    gap: 8px;
+    align-items: stretch;
+
+}
+
+.share-copy-row code, .share-copy-row input {
+
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    min-width: 0;
+    flex: 1;
+    padding: 12px;
+    color: #1e40af;
+    font-size: 14px;
+
+}
+
+.share-copy-row code {
+
+    display: flex;
+    align-items: center;
+    font-size: 17px;
+    font-weight: bold;
+    letter-spacing: 1px;
+
+}
+
+.share-copy-row .button, .share-email-form .button {
+
+    border: 0;
+    cursor: pointer;
+    font-size: 14px;
+    white-space: nowrap;
+
+}
+
+.share-copy-row .button:disabled, .share-email-form .button:disabled {
+
+    cursor: not-allowed;
+
+}
+
+.share-preview-label {
+
+    background: #fef3c7;
+    color: #92400e;
+    border-radius: 20px;
+    font-size: 11px;
+    padding: 3px 8px;
+    vertical-align: middle;
+    margin-left: 5px;
+
+}
+
+.share-email-form {
+
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+
+}
+
+.share-email-form label {
+
+    font-weight: 600;
+    font-size: 14px;
+
+}
+
+.share-email-form input, .share-email-form textarea {
+
+    width: 100%;
+    padding: 11px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    font: inherit;
+
+}
+
+.share-email-form textarea {
+
+    resize: vertical;
+
+}
+
+.share-email-preview {
+
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 9px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+
+}
+
+.share-email-preview > span {
+
+    font-size: 12px;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: .07em;
+
+}
+
+.share-email-preview p {
+
+    margin: 0;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+
+}
+
+.share-email-preview small {
+
+    color: #64748b;
+
+}
+
+#share-status {
+
+    margin: 14px 0 0;
+    color: #1d4ed8;
+    font-size: 14px;
+
+}
+
+/* Mobile layout */
+
+@media (max-width: 540px) {
+
+    .share-dialog-content {
+
+        padding: 17px;
+
+    }
+
+    .share-option {
+
+        padding: 14px;
+
+    }
+
+    .share-copy-row {
+
+        flex-direction: column;
+
+    }
+
+    .share-copy-row code, .share-copy-row input {
+
+            width: 100%;
+
+    }
+
+}
+
+/* Copy confirmation toast */
+
+.copy-toast {
+
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 9999;
+    background-color: #166534;
+    color: white;
+    padding: 14px 20px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-10px);
+    transition: opacity 0.2s, transform 0.2s visibility 0.2s;
+    pointer-events: none;
+
+}
+
+.copy-toast.show {
+
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+
+}
+
+.copy-toast.error {
+
+    background-color: #b91c1c;
+
+}
+
+/* Meeting invitation confirmation */
+
+.invitation-screen {
+
+    min-height: calc(100vh - 180px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 40px 20px;
+
+}
+
+.invitation-card {
+
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 36px;
+    width: 100%;
+    max-width: 460px;
+    text-align: center;
+
+}
+
+.invitation-card h2 {
+
+    color: #1e293b;
+    margin-bottom: 12px;
+
+}
+
+.invitation-card p {
+
+    color: #64748b;
+
+}
+
+.invitation-code-box {
+
+    background: #f1f5f9;
+    border-radius: 8px;
+    padding: 20px;
+    margin: 24px 0;
+
+}
+
+.invitation-code-box p {
+
+    margin: 0 0 8px;
+    font-size: 14px;
+
+}
+
+.invitation-code-box strong {
+
+    font-size: 24px;
+    color: #2563eb;
+    letter-spacing: 2px;
+
+}
+
+.invitation-actions {
+
+    display: flex;
+    gap: 12px;
+    margin-top: 24px;
+
+}
+
+.invitation-actions button {
+
+    border: none;
+    flex: 1;
+    padding: 12px;
+    border-radius: 6px;
+    cursor: pointer;
+
+}
+
+#cancel-invitation {
+
+    background: white;
+    border: 1px solid #cbd5e1;
+    color: #334155;
+
+}
+
+#invitation-status {
+
+    margin-top: 16px;
+    color: #64748b;
+
+}
+
+#invitation-status.error {
+
+    color: #dc2626;
 
 }

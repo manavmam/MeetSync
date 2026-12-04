@@ -15,8 +15,9 @@ async function loadNavbar() {
     } catch (error) {
 
         // Redirect to login if the user cannot be authenticated.
-        window.location.href = "login.html";
+       const destination = window.location.pathname.split("/").pop() + window.location.search;
 
+       window.location.replace("login.html?next=" + encodeURIComponent(destination));
     }
     
 }

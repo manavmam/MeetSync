@@ -20,6 +20,17 @@ const editPreferredEnd = document.getElementById("edit-preferred-end");
 const cancelEditButton = document.getElementById("cancel-edit-button");
 const editMeetingStatus = document.getElementById("edit-meeting-status");
 
+// Sharing interface
+const shareDialog = document.getElementById("share-meeting-dialog");
+const closeSharedialog = document.getElementById("close-share-dialog");
+const shareCode = document.getElementById("share-invite-code");
+const copyToast = document.getElementById("copy-toast");
+let copyToastTimeout;
+const shareLink = document.getElementById("share-invite-link");
+const shareStatus = document.getElementById("share-status");
+const shareEmailForm = document.getElementById("share-email-form");
+const shareEmailTo = document.getElementById("share-email-to");
+const shareSendEmail = document.getElementById("share-send-email");
 
 // Participants and availability submission progress
 const participantsList = document.getElementById("participant-list");
@@ -84,7 +95,7 @@ function formatDate(dateString) {
         month: "short",
         day: "numeric",
         year: "numeric"
-        
+
     });
 
 }
@@ -93,7 +104,7 @@ function formatDate(dateString) {
 function addDays(dateString, days) {
 
     const date = new Date(dateString + "T00:00:00Z");
-    
+
     date.setUTCDate(date.getUTCDate() + days);
 
     return date.toISOString().slice(0, 10);
@@ -203,7 +214,7 @@ function renderAvailabilityGrid() {
                 const dateString = addDays(weekStart, day);
 
                 const timeString = String(hour).padStart(2, "0") + ":" + String(minute).padStart(2, "0") + ":00";
-                
+
                 const slot = dateString + " " + timeString;
 
                 const cell = document.createElement("button");
@@ -336,7 +347,7 @@ function updateDragRange(day, endIndex) {
             toggleSlot(day, index);
 
         }
-        
+
     }
 
     dragLastIndex = endIndex;
@@ -346,7 +357,7 @@ function updateDragRange(day, endIndex) {
         dragDirection = newDirection;
 
     }
-    
+
 }
 
 // Check whether the selected availability differs from the last saved selection.
@@ -538,7 +549,7 @@ function renderGroupAvailabilityGrid() {
 
         const dateString = addDays(weekStart, day);
         const date = new Date(dateString + "T00:00:00Z");
-        
+
         const heading = document.createElement("div");
         heading.className = "availability-heading";
 
@@ -601,7 +612,7 @@ function renderGroupAvailabilityGrid() {
 
                         cell.classList.add("group-all");
 
-                    } 
+                    }
 
                     else {
 
@@ -652,7 +663,7 @@ function isParticipantAvailable(userId, startSlot, durationMinutes) {
 
         const slot = slotDate.toISOString().slice(0, 19).replace("T", " ");
 
-        // Make sure the participant has a saved availability for this time slot. 
+        // Make sure the participant has a saved availability for this time slot.
         const found = groupAvailability.some(function(record) {
 
             return Number(record.user_id) === Number(userId) && record.slot_start.slice(0, 19) === slot;
@@ -757,7 +768,7 @@ function findMeetingSuggestions() {
                 }
 
                 const timeString = String(hour).padStart(2, "0") + ":" + String(minute).padStart(2, "0") + ":00";
-                
+
                 const startSlot = dateString + " " + timeString;
 
                 // Count how many required and optional participants can attend
@@ -830,7 +841,7 @@ function findMeetingSuggestions() {
         if (bestSuggestions.length === 5) {
 
             break;
-            
+
         }
 
     }
@@ -935,7 +946,7 @@ function renderMeetingSuggestions() {
             });
 
             card.appendChild(selectButton);
-            
+
         }
 
         meetingSuggestions.appendChild(card);
@@ -1013,7 +1024,7 @@ async function loadParticipants(eventId) {
                 card.appendChild(name);
                 card.appendChild(role);
 
-            } 
+            }
 
             // Allow the organizer to update participant roles and remove participants.
             else if (managingParticipants && isOrganizer) {
@@ -1093,7 +1104,7 @@ async function loadParticipants(eventId) {
                         alert(error.message);
 
                     }
-                    
+
                 });
 
                 controls.appendChild(dropdown);
@@ -1124,7 +1135,7 @@ async function loadParticipants(eventId) {
                     role.className = "role-optional";
 
                 }
-                
+
                 card.appendChild(name);
                 card.appendChild(role);
 
@@ -1132,7 +1143,7 @@ async function loadParticipants(eventId) {
 
             // Shows whether this participant has submitted their availability.
             const submissionStatus = document.createElement("span");
-            
+
             const hasSubmitted = Number(participant.availability_submitted) === 1;
 
             submissionStatus.textContent = hasSubmitted ? "Submitted" : "Pending";
@@ -1155,6 +1166,8 @@ async function loadParticipants(eventId) {
 // Load meeting details, check the current user's permissions, and initialize the participants and availability calendars.
 async function loadEvent() {
 
+    let redirecting = false;
+
     // Get the meeting ID from the page URL
     const params = new URLSearchParams(window.location.search);
     const eventId = params.get("id");
@@ -1165,7 +1178,7 @@ async function loadEvent() {
         return;
 
     }
-    
+
     try {
 
         // Fetch the meeting and logged-in user's information
@@ -1183,7 +1196,7 @@ async function loadEvent() {
         currentEventId = eventId;
         isOrganizer = Number(meeting.creator_id) === Number(user.id);
 
-        editMeetingButton.hidden = isOrganizer || meeting.status !== "scheduling";
+        editMeetingButton.hidden = !isOrganizer || meeting.status !== "scheduling";
 
         manageButton.hidden = !isOrganizer || meeting.status === "scheduled";
 
@@ -1263,41 +1276,32 @@ async function loadEvent() {
         inviteSection.className = "invite-section";
 
         const inviteTitle = document.createElement("h3");
-        inviteTitle.textContent = "Invitation Code";
+        inviteTitle.textContent = "Invite participants";
 
-        const inviteCode = document.createElement("p");
-        inviteCode.textContent = meeting.invite_code;
+        const inviteDescription = document.createElement("div");
+        inviteDescription.className = "invite-description";
+        inviteDescription.textContent = "Share your meeting code or invite people through the sharing menu.";
 
-        const copyButton = document.createElement("button");
-        copyButton.textContent = "Copy Code";
-        copyButton.className = "button";
+        const shareButton = document.createElement("button");
+        shareButton.textContent = "Share Meeting";
+        shareButton.className = "button";
+        shareButton.type="button";
 
-        copyButton.addEventListener("click", async function () {
+        shareButton.addEventListener("click", () => {
 
-            try {
-
-                await navigator.clipboard.writeText(meeting.invite_code);
-                copyButton.textContent = "Copied";
-
-                setTimeout(function() {
-
-                    copyButton.textContent = "Copy Code";
-
-                }, 2000);
-
-            } catch (error) {
-
-                copyButton.textContent = "Unable to copy";
-
-            }
+            openShareDialog(meeting);
 
         });
 
         inviteSection.appendChild(inviteTitle);
-        inviteSection.appendChild(inviteCode);
-        inviteSection.appendChild(copyButton);
+        inviteSection.appendChild(inviteDescription);
+        inviteSection.appendChild(shareButton);
 
-        eventDetails.appendChild(inviteSection);
+        if (meeting.status === "scheduling") {
+
+            eventDetails.appendChild(inviteSection);
+
+        }
 
         // Initialize the personal calendar, group calendar, meeting suggestions, and meeting's activity history.
         try {
@@ -1314,12 +1318,26 @@ async function loadEvent() {
 
     } catch (error) {
 
+        // Redirect users who no longer have acess to this meeting
+
+        if (error.message === "Meeting not found or access denied") {
+
+            redirecting = true;
+            window.location.replace("dashboard.html")
+            return;
+
+        }
+
         eventDetails.textContent = error.message;
 
     } finally {
 
-        meetingContent.hidden = false;
-        meetingFooter.hidden = false;
+        if (!redirecting) {
+
+            meetingContent.hidden = false;
+            meetingFooter.hidden = false;
+
+        }
 
     }
 
@@ -1377,7 +1395,7 @@ saveAvailabilityButton.addEventListener("click", async function() {
     } finally {
 
         isSavingAvailability = false;
-        
+
         saveAvailabilityButton.disabled = !hasAvailabilityChanges() || currentMeeting.status === "scheduled";
 
     }
@@ -1452,7 +1470,7 @@ groupNextWeek.addEventListener("click", function() {
 manageButton.addEventListener("click", async function() {
 
     managingParticipants = !managingParticipants;
-    
+
     manageButton.textContent = managingParticipants ? "Done" : "⚙ Manage";
 
     await loadParticipants(currentEventId);
@@ -1503,6 +1521,14 @@ setInterval(async function() {
         }
 
     } catch (error) {
+
+        // Redirect if the user was removed from the meeting
+        if (error.message === "Meeting not found or access denied") {
+
+            window.location.replace("dashboard.html");
+            return;
+
+        }
 
         console.error("Unable to refresh meeting information: ", error);
 
@@ -1573,7 +1599,7 @@ editMeetingForm.addEventListener("submit", async function(event) {
     if (restrictionsChanged) {
 
         const confirmed = confirm("Changing meeting dates or preferred hours may remove saved availability outside the new range. Continue?");
-        
+
         if (!confirmed) {
 
             return;
@@ -1722,7 +1748,7 @@ async function loadMeetingActivity() {
 
             item.appendChild(icon);
             item.appendChild(content);
-            
+
             meetingActivity.appendChild(item);
 
         }
@@ -1735,5 +1761,241 @@ async function loadMeetingActivity() {
 
 }
 
-// Load the meeting when the page first opens.
-loadEvent();
+// Open the popup using the current meeting's details
+function openShareDialog(meeting) {
+
+    document.getElementById("share-meeting-name").textContent = meeting.title;
+
+    shareCode.textContent = meeting.invite_code;
+
+    shareLink.value = new URL("event.html?invite=" + encodeURIComponent(meeting.invite_code),  window.location.href).href;
+
+    shareEmailTo.value = "";
+    shareStatus.textContent = "";
+
+    shareDialog.showModal();
+
+}
+
+// Close the popup.
+closeSharedialog.addEventListener("click", () => {
+
+    shareDialog.close();
+
+});
+
+// Also close when clicking outside the popup.
+shareDialog.addEventListener("click", (event) => {
+
+    if(event.target === shareDialog) {
+
+        shareDialog.close();
+
+    }
+
+});
+
+// Send an invitation email through the PHP backend and Mailjet
+shareEmailForm.addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    if (!currentMeeting || currentMeeting.status !== "scheduling") {
+
+        shareStatus.textContent = "This meeting is no longer accepting invitations";
+        return;
+
+    }
+
+    const email = shareEmailTo.value.trim();
+
+    if (!email) {
+
+        shareStatus.textContent = "Please enter an email address.";
+        return;
+
+    }
+
+    // Prevent duplicate submissions while the request is running.
+    if (shareSendEmail.disabled) {
+
+        return;
+
+    }
+
+    shareSendEmail.disabled = true;
+    shareSendEmail.textContent = "Sending...";
+    shareStatus.textContent = "Sending invitation...";
+
+    try {
+
+        // Ask PHP to send email through Mailjet.
+        await apiRequest("sendInvitation", "POST", {
+
+            event_id: currentMeeting.id,
+            email: email
+
+        });
+
+        shareStatus.textContent = "Invitation email submitted! If it doesn't arrive, ask the recipient to check their spam or junk folder.";
+
+        shareEmailTo.value = "";
+
+    } catch (error) {
+
+        shareStatus.textContent = error.message;
+
+    } finally {
+
+        shareSendEmail.disabled = false;
+        shareSendEmail.textContent = "Send Email";
+
+    }
+
+});
+
+// Copy the existing invitation code.
+document.getElementById("share-copy-code").addEventListener("click", async () => {
+
+    try {
+
+        await navigator.clipboard.writeText(shareCode.textContent);
+
+        showCopyToast("✓ Invitation code copied!")
+
+    } catch (error) {
+
+        showCopyToast("Couldn't copy invitation code. Please try again.", true);
+
+    }
+
+});
+
+// Copy the invitation link to the clipboard.
+document.getElementById("share-copy-link").addEventListener("click", async () => {
+
+    try {
+
+        await navigator.clipboard.writeText(shareLink.value);
+
+        showCopyToast("✓ Invitation link copied!")
+
+    } catch (error) {
+
+        showCopyToast("Couldn't copy invitation link. Please try again.", true);
+
+    }
+
+});
+
+function showCopyToast(message, isError = false) {
+
+    clearTimeout(copyToastTimeout);
+
+    copyToast.textContent = message;
+    copyToast.classList.toggle("error", isError)
+    copyToast.classList.add("show");
+
+    copyToastTimeout = setTimeout(() => {
+
+        copyToast.classList.remove("show");
+
+    }, 3000);
+
+}
+
+// Handle meeting invitation links or load a normal meeting.
+async function initializeMeetingPage() {
+
+    const params = new URLSearchParams(window.location.search);
+    const inviteCode = params.get("invite");
+
+    // If normal meeting url
+    if (!inviteCode) {
+
+        await loadEvent();
+        return;
+
+    }
+
+    const code = inviteCode.trim().toUpperCase();
+
+    if (!/^[A-F0-9]{8}$/.test(code)) {
+
+        eventDetails.textContent = "Invalid invitation link.";
+        meetingContent.hidden = false;
+        meetingFooter.hidden = false;
+        return;
+
+    }
+
+    // The recipient must log in before joining.
+    try {
+
+        await apiRequest("me");
+
+    } catch (error) {
+
+        const destination = "event.html?invite=" + encodeURIComponent(code);
+
+        window.location.replace("login.html?next=" + encodeURIComponent(destination));
+
+        return;
+
+    }
+
+    // Display a custom invitation screen to confirm acceptance.
+    const invitationScreen = document.getElementById("invitation-screen");
+    const invitationCode = document.getElementById("invitation-display-code");
+    const invitationStatus = document.getElementById("invitation-status");
+    const acceptButton = document.getElementById("accept-invitation");
+    const cancelButton = document.getElementById("cancel-invitation");
+
+    // Show the invitation code.
+    invitationCode.textContent = code;
+
+    // Show the invitation screen instead of the meeting details.
+    meetingContent.hidden = true;
+    meetingFooter.hidden = true;
+    invitationScreen.hidden = false;
+
+    // Cancel the invitation.
+    cancelButton.addEventListener("click",function() {
+
+        window.location.href = "dashboard.html";
+
+    });
+
+    // Join the meeting.
+    acceptButton.addEventListener("click", async function() {
+
+        acceptButton.disabled = true;
+        cancelButton.disabled = true;
+        invitationStatus.textContent = "Joining meeting..."
+
+        try {
+
+            const result = await apiRequest("joinEvent", "POST", {
+
+                invite_code: code
+
+            });
+
+            // Go directly to the meeting after joining
+            window.location.replace("event.html?id=" + encodeURIComponent(result.id));
+
+        } catch (error) {
+
+            invitationStatus.classList.add("error")
+            invitationStatus.textContent = error.message;
+            acceptButton.disabled = false;
+            cancelButton.disabled = false;
+
+        }
+
+    });
+
+}
+
+// Load the correct meeting
+initializeMeetingPage()
